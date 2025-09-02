@@ -23,52 +23,54 @@ class AudioRecorderModel: ObservableObject {
     private var playbackTimer: Timer?
     private var audioStreamOutput: AudioStreamOutput?
     private var cachedContent: SCShareableContent?
-    private var hasCheckedPermission = false
+    private var hasAttemptedPermission = false
+    private var permissionCheckCount = 0
     
     init() {
-        // DO NOTHING on init
+        // DO NOTHING on init - no permission checks
     }
     
     func startRecording() async {
-        // First, check if we've already cached content from a previous successful attempt
+        // If we've already successfully cached content, use it
         if let content = cachedContent, let display = content.displays.first {
-            // We have cached content, use it directly
             await performRecording(with: display)
             return
         }
         
-        // Check if we have screen recording permission using CGWindowListCopyWindowInfo
-        // This doesn't trigger a permission dialog
-        let windowList = CGWindowListCopyWindowInfo(.optionOnScreenOnly, kCGNullWindowID) as? [[String: Any]]
-        
-        if windowList == nil || windowList?.isEmpty == true {
-            // We definitely don't have permission
+        // If we've already tried and failed, don't try again
+        if hasAttemptedPermission {
             errorMessage = "Screen Recording permission required. Please grant permission in System Settings > Privacy & Security > Screen Recording, then restart the app."
             return
         }
         
-        // We might have permission, but let's be extra careful
-        // Only try ONCE per app session to avoid loops
-        if !hasCheckedPermission {
-            hasCheckedPermission = true
+        // Increment check count to prevent infinite loops
+        permissionCheckCount += 1
+        if permissionCheckCount > 1 {
+            hasAttemptedPermission = true
+            errorMessage = "Unable to access screen recording. Please ensure permission is granted in System Settings and restart the app."
+            return
+        }
+        
+        // Mark that we're attempting permission check
+        hasAttemptedPermission = true
+        
+        do {
+            // This call might trigger the permission dialog
+            let content = try await SCShareableContent.excludingDesktopWindows(false, onScreenWindowsOnly: false)
             
-            do {
-                // This might trigger a dialog, but only once per session
-                let content = try await SCShareableContent.excludingDesktopWindows(false, onScreenWindowsOnly: false)
-                cachedContent = content
-                
-                if let display = content.displays.first {
-                    await performRecording(with: display)
-                } else {
-                    errorMessage = "No display found"
-                }
-            } catch {
-                // Permission denied or error
-                errorMessage = "Unable to access screen recording. Please grant permission in System Settings, then restart the app."
+            // If we get here, we have permission
+            cachedContent = content
+            hasAttemptedPermission = false // Reset since we succeeded
+            permissionCheckCount = 0 // Reset counter
+            
+            if let display = content.displays.first {
+                await performRecording(with: display)
+            } else {
+                errorMessage = "No display found"
             }
-        } else {
-            // We've already tried once this session, don't try again
-            errorMessage = "Permission check already attempted. Please restart the app after granting permission in System Settings."
+        } catch {
+            // Permission denied or not granted yet
+            errorMessage = "Screen Recording permission required. After granting permission, please restart the app."
         }
     }
     
