@@ -11,6 +11,7 @@
 		A1A1A1A22C0000000000002 /* ContentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1A1A1A02C0000000000002 /* ContentView.swift */; };
 		A1A1A1A32C0000000000003 /* AudioRecorderModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1A1A1A02C0000000000003 /* AudioRecorderModel.swift */; };
 		A1A1A1A42C0000000000004 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = A1A1A1A02C0000000000004 /* Assets.xcassets */; };
+		A1A1A1A52C0000000000007 /* WaveformView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1A1A1A02C0000000000007 /* WaveformView.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -20,6 +21,7 @@
 		A1A1A1A02C0000000000004 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		A1A1A1A02C0000000000005 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
 		A1A1A1A02C0000000000006 /* AudioRecorder.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = AudioRecorder.entitlements; sourceTree = "<group>"; };
+		A1A1A1A02C0000000000007 /* WaveformView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WaveformView.swift; sourceTree = "<group>"; };
 		A1A1A1A02C0000000000000 /* AudioRecorder.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = AudioRecorder.app; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
@@ -48,6 +50,7 @@
 				A1A1A1A02C0000000000001 /* AudioRecorderApp.swift */,
 				A1A1A1A02C0000000000002 /* ContentView.swift */,
 				A1A1A1A02C0000000000003 /* AudioRecorderModel.swift */,
+				A1A1A1A02C0000000000007 /* WaveformView.swift */,
 				A1A1A1A02C0000000000004 /* Assets.xcassets */,
 				A1A1A1A02C0000000000005 /* Info.plist */,
 				A1A1A1A02C0000000000006 /* AudioRecorder.entitlements */,
@@ -135,6 +138,7 @@
 				A1A1A1A12C0000000000001 /* AudioRecorderApp.swift in Sources */,
 				A1A1A1A22C0000000000002 /* ContentView.swift in Sources */,
 				A1A1A1A32C0000000000003 /* AudioRecorderModel.swift in Sources */,
+				A1A1A1A52C0000000000007 /* WaveformView.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

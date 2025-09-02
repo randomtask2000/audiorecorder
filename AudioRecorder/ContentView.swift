@@ -59,6 +59,10 @@ struct ContentView: View {
                     Text(timeString(from: recorder.recordingTime))
                         .font(.system(size: 24, weight: .medium, design: .monospaced))
                         .foregroundColor(.primary)
+                    
+                    // Live recording waveform
+                    LiveWaveformView(isRecording: recorder.isRecording)
+                        .padding(.horizontal)
                 }
                 
                 HStack(spacing: 20) {
@@ -113,6 +117,14 @@ struct ContentView: View {
                     VStack(spacing: 15) {
                         Text("Playback Controls")
                             .font(.headline)
+                        
+                        // Audio Waveform Visualization
+                        WaveformView(
+                            audioURL: recorder.lastRecordingURL,
+                            currentTime: recorder.playbackTime,
+                            duration: recorder.playbackDuration
+                        )
+                        .padding(.horizontal)
                         
                         if recorder.playbackDuration > 0 {
                             VStack(spacing: 5) {
@@ -201,7 +213,7 @@ struct ContentView: View {
             Spacer()
         }
         .padding(30)
-        .frame(minWidth: 600, minHeight: 500)
+        .frame(minWidth: 650, minHeight: 600)
     }
     
     func timeString(from timeInterval: TimeInterval) -> String {
