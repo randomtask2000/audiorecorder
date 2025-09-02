@@ -27,7 +27,31 @@ class AudioRecorderModel: ObservableObject {
     private var permissionCheckCount = 0
     
     init() {
-        // DO NOTHING on init - no permission checks
+        // Check permissions on startup without triggering dialog
+        Task {
+            await checkPermissionsSilently()
+        }
+    }
+    
+    func checkPermissionsSilently() async {
+        // Use CGWindowListCopyWindowInfo to check if we can access window information
+        // This is a good proxy for screen recording permission and doesn't trigger dialogs
+        let windowList = CGWindowListCopyWindowInfo([.optionOnScreenOnly, .excludeDesktopElements], kCGNullWindowID)
+        
+        if windowList != nil {
+            // We likely have permission, try to cache content
+            do {
+                let content = try await SCShareableContent.excludingDesktopWindows(false, onScreenWindowsOnly: false)
+                await MainActor.run {
+                    self.cachedContent = content
+                    self.hasAttemptedPermission = false
+                    self.permissionCheckCount = 0
+                }
+            } catch {
+                // Failed to get content despite having window access
+                print("Failed to cache content on startup")
+            }
+        }
     }
     
     func startRecording() async {
@@ -37,31 +61,41 @@ class AudioRecorderModel: ObservableObject {
             return
         }
         
-        // If we've already tried and failed, don't try again
+        // Check if we have permission using CGPreflightScreenCaptureAccess
+        // This doesn't trigger a dialog, just checks current state
+        if CGPreflightScreenCaptureAccess() {
+            // We have permission, try to get content
+            do {
+                let content = try await SCShareableContent.excludingDesktopWindows(false, onScreenWindowsOnly: false)
+                cachedContent = content
+                
+                if let display = content.displays.first {
+                    await performRecording(with: display)
+                } else {
+                    errorMessage = "No display found"
+                }
+            } catch {
+                errorMessage = "Unable to access screen content. Please restart the app."
+            }
+            return
+        }
+        
+        // We don't have permission yet
         if hasAttemptedPermission {
             errorMessage = "Screen Recording permission required. Please grant permission in System Settings > Privacy & Security > Screen Recording, then restart the app."
             return
         }
         
-        // Increment check count to prevent infinite loops
-        permissionCheckCount += 1
-        if permissionCheckCount > 1 {
-            hasAttemptedPermission = true
-            errorMessage = "Unable to access screen recording. Please ensure permission is granted in System Settings and restart the app."
-            return
-        }
-        
-        // Mark that we're attempting permission check
+        // This is our first attempt without permission
         hasAttemptedPermission = true
         
+        // Try to request permission (this will trigger the dialog)
         do {
-            // This call might trigger the permission dialog
             let content = try await SCShareableContent.excludingDesktopWindows(false, onScreenWindowsOnly: false)
             
-            // If we get here, we have permission
+            // If we get here, permission was granted
             cachedContent = content
-            hasAttemptedPermission = false // Reset since we succeeded
-            permissionCheckCount = 0 // Reset counter
+            hasAttemptedPermission = false // Reset for next session
             
             if let display = content.displays.first {
                 await performRecording(with: display)
@@ -69,7 +103,7 @@ class AudioRecorderModel: ObservableObject {
                 errorMessage = "No display found"
             }
         } catch {
-            // Permission denied or not granted yet
+            // Permission denied
             errorMessage = "Screen Recording permission required. After granting permission, please restart the app."
         }
     }
